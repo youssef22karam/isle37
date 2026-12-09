@@ -1,0 +1,25 @@
+// `three`, as the fish engine (engine/*.ts, gen/*.ts, data/*.ts — the fishes project's own sources) imports it:
+// the isle engine's three-compatible math, scene graph and geometry, plus the materials and textures of
+// FishMaterial.js. No three.js is bundled; three.d.ts beside this file only lends the sources their types.
+export * from '../engine/index.js';
+import { Mesh as IsleMesh } from '../engine/scene/Mesh.js';
+export {
+	MeshPhysicalMaterial, MeshStandardMaterial, MeshBasicMaterial, Texture, DataTexture, CanvasTexture,
+	NearestFilter, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, ClampToEdgeWrapping, RGBAFormat,
+	NormalBlending, AdditiveBlending, CustomBlending, AddEquation, OneFactor, OneMinusSrcAlphaFactor,
+} from './FishMaterial.js';
+// three's Mesh with one morph target (the seahorse's second posture): the influence reaches the shader as the
+// material's uMorph uniform, read from the mesh just before it is drawn.
+export class Mesh extends IsleMesh {
+	constructor( geometry, material ) {
+		super( geometry, material );
+		const morph = geometry && geometry.morphAttributes && geometry.morphAttributes.position;
+		if ( morph && morph.length ) {
+			this.morphTargetInfluences = [ 0 ];
+			this.onBeforeRender = () => {
+				const w = this.morphTargetInfluences[ 0 ];
+				for ( const m of Array.isArray( this.material ) ? this.material : [ this.material ] ) if ( m && m.uniforms.uMorph ) m.uniforms.uMorph.value = w;
+			};
+		}
+	}
+}
